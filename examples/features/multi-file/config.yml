@@ -1,0 +1,27 @@
+version: 2.1
+
+setup: true
+
+orbs:
+  continuation: circleci/continuation@0.1.2
+
+jobs:
+  setup:
+    docker:
+      - image: cimg/base:stable
+    steps:
+      - checkout
+      - run:
+          name: Choose which config to use
+          command: |
+            if [ "$CIRCLE_BRANCH" = "main" ]; then
+              echo '{"include": ["./.circleci/config-prod.yml"]}' > pipeline_config.json
+            else
+              echo '{"include": ["./.circleci/config-dev.yml"]}' > pipeline_config.json
+      - continuation/continue:
+          configuration_path: pipeline_config.json
+
+workflows:
+  setup:
+    jobs:
+      - setup

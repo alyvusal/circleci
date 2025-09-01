@@ -1,0 +1,48 @@
+version: 2.1
+
+jobs:
+  demo-cache-and-artifacts:
+    docker:
+      - image: cimg/base:stable
+    # working_directory: ./  # Default: ~/project
+    steps:
+      - checkout
+
+      # Simulate dependency install and caching (Will not find for first time)
+      - restore_cache:
+          keys:
+            - v1-demo-cache-{{ checksum "Readme.md" }}
+
+      - run:
+          name: Simulate Dependency Install
+          command: |
+            mkdir -p demo-deps
+            echo "fake dependency install" > demo-deps/dependency.txt
+
+      - save_cache:
+          paths:
+            - demo-deps
+          key: v1-demo-cache-{{ checksum "Readme.md" }}
+
+      # Simulate generating a test result file
+      - run:
+          name: Simulate Test Results
+          command: |
+            mkdir -p test-results
+            echo "<testsuite><testcase classname='demo' name='example'/></testsuite>" > test-results/results.xml
+
+      # Store the test result file as an artifact
+      - store_artifacts:
+          path: test-results
+          destination: test-results
+
+      # Also store the test results for CircleCI to process
+      # It tells CircleCI to parse and display structured test results (e.g., JUnit, NUnit, etc.).
+      # These results appear in the “Tests” tab of the job in the CircleCI UI.
+      - store_test_results:
+          path: test-results
+
+workflows:
+  demo-workflow:
+    jobs:
+      - demo-cache-and-artifacts

@@ -1,0 +1,20 @@
+version: 2.1
+
+aliases:
+  - &show-branch-name
+    run:
+      name: Show branch name
+      command: echo ${CIRCLE_BRANCH}
+
+jobs:
+  demo-alias:
+    docker:
+      - image: cimg/base:stable
+    steps:
+      - checkout
+      - *show-branch-name
+
+workflows:
+  demo-workflow:
+    jobs:
+      - demo-alias

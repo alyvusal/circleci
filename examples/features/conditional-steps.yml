@@ -1,0 +1,31 @@
+# https://circleci.com/docs/reusing-config/#defining-conditional-steps
+# Inside config.yml
+version: 2.1
+
+jobs:
+  myjob:
+    parameters:
+      preinstall-foo:
+        type: boolean
+        default: false
+    docker:
+      - image: cimg/base:2023.11
+    steps:
+      - run: echo "preinstall is << parameters.preinstall-foo >>"
+      - when:
+          condition: << parameters.preinstall-foo >>
+          steps:
+            - run: echo "preinstall"
+      - unless:
+          condition: << parameters.preinstall-foo >>
+          steps:
+            - run: echo "don't preinstall"
+
+workflows:
+  workflow:
+    jobs:
+      - myjob:
+          preinstall-foo: false
+      - myjob:
+          preinstall-foo: true
+      - myjob # The empty string is falsy

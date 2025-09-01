@@ -1,0 +1,32 @@
+version: 2.1
+
+executors:
+  terraform-executor:
+    docker:
+      - image: hashicorp/terraform:1.11.4
+
+jobs:
+  validate:
+    executor: terraform-executor
+    steps:
+      - checkout
+      - run: terraform init
+      - run: terraform validate
+      - persist_to_workspace:
+          root: .
+          paths:
+            - .
+
+  apply:
+    # Use named executors when you have multiple jobs that share the same environment (like all Terraform jobs).
+    executor: terraform-executor
+    steps:
+      - attach_workspace:
+          at: .
+      - run: terraform apply -auto-approve
+
+workflows:
+  demo-workflow:
+    jobs:
+      - validate
+      - apply

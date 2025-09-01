@@ -1,0 +1,20 @@
+version: 2.1
+
+executors:
+  terraform-executor:
+    docker:
+      - image: hashicorp/terraform:1.11.4
+
+jobs:
+  terraform-apply:
+    # Use named executors when you have multiple jobs that share the same environment (like all Terraform jobs).
+    executor: terraform-executor
+    steps:
+      - checkout
+      - run: terraform init
+      - run: terraform apply -auto-approve
+
+workflows:
+  demo-workflow:
+    jobs:
+      - terraform-apply

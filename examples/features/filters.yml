@@ -1,0 +1,67 @@
+# Add below variables to Project settings > Environment Variables:
+# AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, and optionally AWS_DEFAULT_REGION
+
+version: 2.1
+
+executors:
+  terraform-executor:
+    docker:
+      - image: hashicorp/terraform:1.11.4
+
+jobs:
+  validate:
+    executor: terraform-executor
+    steps:
+      - checkout
+      - run: terraform -chdir=terraform init
+      - run: terraform -chdir=terraform validate
+      - persist_to_workspace:
+          root: .
+          paths:
+            - .
+
+  plan:
+    # Use named executors when you have multiple jobs that share the same environment (like all Terraform jobs).
+    executor: terraform-executor
+    steps:
+      - attach_workspace:
+          at: .
+      - run: terraform -chdir=terraform plan
+
+  apply:
+    # Use named executors when you have multiple jobs that share the same environment (like all Terraform jobs).
+    executor: terraform-executor
+    steps:
+      - attach_workspace:
+          at: .
+      - run: terraform -chdir=terraform apply -auto-approve
+
+  destroy:
+    # Use named executors when you have multiple jobs that share the same environment (like all Terraform jobs).
+    executor: terraform-executor
+    steps:
+      - attach_workspace:
+          at: .
+      - run: terraform -chdir=terraform destroy -auto-approve
+
+workflows:
+  demo-workflow:
+    jobs:
+      - validate
+      - plan:
+          requires:
+            - validate
+      - apply:
+          requires:
+            - plan
+          filters:
+            tags:
+              only:
+                - /v.*/
+      - destroy:
+          requires:
+            - apply
+          filters:
+            branches:
+              only:
+                - main

@@ -1,0 +1,34 @@
+version: 2.1
+
+# define this file as the setup phase of your dynamic configuration
+# If setup: true is not present (or is set to false or omitted), the CircleCI configuration file is treated as a standard config file, not a setup config.
+# What happens:
+# The pipeline will not enter the dynamic "setup phase."
+# CircleCI will run jobs and workflows defined in the config directly, without the ability to generate or trigger additional configuration files dynamically.
+# You cannot use features like dynamic config generation, path-filtering to trigger secondary configs, or conditional pipeline logic based on file changes.
+# In summary: Without setup: true, your config behaves as a regular CircleCI config, and dynamic configuration features are disabled.
+setup: true
+
+# use the path-filtering orb to continue a pipeline based on
+# the path of an updated set of files
+orbs:
+  path-filtering: circleci/path-filtering@2
+
+workflows:
+  always-run:
+    jobs:
+      # the path-filtering/filter job determines which pipeline
+      # parameters to update.
+      - path-filtering/filter:
+          name: check-updated-files
+          # 3-column, whitespace-delimited mapping. One mapping per
+          # line:
+          # <regex path-to-test> <parameter-to-set> <value-of-pipeline-parameter>
+          mapping: |
+            service1/.* run-build-service-1-job true
+            service2/.* run-build-service-2-job true
+          base-revision: main
+          # this is the path of the configuration we should trigger once
+          # path filtering and pipeline parameter value updates are
+          # complete.
+          config-path: .circleci/continue_config.yml # this is the default so not actually required but left in to illustrate options
